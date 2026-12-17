@@ -1,3 +1,14 @@
-__pycache__/
-*.pyc
-test_laundry.db
+# Compiled output
+bin/
+bin-test/
+*.class
+
+# Runtime SQLite database (generated on first run; not source)
+*.db
+*.db-journal
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+out/
