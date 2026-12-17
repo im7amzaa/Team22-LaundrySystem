@@ -1,0 +1,29 @@
+﻿============================================================
+REPRO 1: IDOR in Order Tracking (CatalogService 1-arg path)
+============================================================
+Created order owned by user2 (user_id=3): receipt #1, total=3.00
+Logged-in actor: user1 (user_id=2)
+Calling unscoped catalogService.searchOrderByReceiptNumber(1):
+  FOUND (IDOR LEAK): present=true, ownerUserId=3, details=Receipt #1 | date=2026-12-17 18:42:38 | total=3.00 | status=Received
+    detail#1 | service#1 | qty=2 | subtotal=3.00
+Calling scoped catalogService.searchOrderByReceiptNumber(user1, 1):
+  BLOCKED AS EXPECTED: AppException: لا يمكنك استعراض طلب لا يخصك
+
+============================================================
+REPRO 2: AdminService NaN / Infinity Price Crash
+============================================================
+Input price string "NaN" -> Double.parseDouble = NaN
+  addService THREW java.lang.NumberFormatException: Character N is neither a decimal digit number, decimal point, nor "e" notation exponential mark. at java.math.BigDecimal:608
+  updateServicePrice THREW java.lang.NumberFormatException: Character N is neither a decimal digit number, decimal point, nor "e" notation exponential mark. at java.math.BigDecimal:608
+Input price string "Infinity" -> Double.parseDouble = Infinity
+  addService THREW java.lang.NumberFormatException: Character I is neither a decimal digit number, decimal point, nor "e" notation exponential mark. at java.math.BigDecimal:608
+  updateServicePrice THREW java.lang.NumberFormatException: Character I is neither a decimal digit number, decimal point, nor "e" notation exponential mark. at java.math.BigDecimal:608
+Contrast (-1.0): caught AppException: السعر لا يمكن أن يكون سالباً
+
+============================================================
+REPRO 3: ctx.currentUser Not Cleared on Swing Logout
+============================================================
+[UserDashboardFrame] Before logout: ctx.currentUser = #2 | Khalil Qudaimi | user1 | role=User
+[UserDashboardFrame] After logoutBtn.doClick(): ctx.currentUser = #2 | Khalil Qudaimi | user1 | role=User
+[AdminDashboardFrame] Before logout: ctx.currentUser = #1 | Admin User | admin | role=Admin
+[AdminDashboardFrame] After logoutBtn.doClick(): ctx.currentUser = #1 | Admin User | admin | role=Admin
